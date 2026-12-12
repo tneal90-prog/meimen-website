@@ -2,7 +2,8 @@
 
 The public site for Meimen (meimenind.com). A single static page with English and Chinese views.
 
-- `index.html`: the whole site, including the ROI calculator on the Chinese view.
-- `logo.png`: the Meimen wordmark.
+- `public/index.html`: the whole site, including the ROI calculator on the Chinese view.
+- `public/logo.png`: the Meimen wordmark.
+- `wrangler.jsonc`: tells Cloudflare to serve the `public` folder.
 
-There is no build step. Cloudflare Pages serves the repository root, and a push to `main` publishes the site.
+There is no build step. A push to `main` publishes the site through Cloudflare.
