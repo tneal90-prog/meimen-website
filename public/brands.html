@@ -72,6 +72,7 @@ a { color: inherit; }
 /* top bar */
 .bar { position: sticky; top: 0; z-index: 20; background: rgba(7, 22, 40, 0.94); backdrop-filter: blur(10px); color: #fff; }
 .bar .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
+.bar .home { display: block; }
 .bar img { height: 20px; width: auto; filter: brightness(0) invert(1); display: block; }
 .bar nav { display: flex; gap: 26px; margin-left: auto; }
 .bar nav a { font-size: 15px; font-weight: 500; text-decoration: none; color: #c9d6e4; }
@@ -85,7 +86,14 @@ a { color: inherit; }
 .btn.ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
 
 /* hero */
-.hero { background: radial-gradient(1200px 600px at 85% -10%, #17406b 0%, rgba(23, 64, 107, 0) 60%), linear-gradient(180deg, var(--deep), var(--ink)); color: #fff; overflow: hidden; position: relative; }
+.hero { background: #061a34; color: #fff; overflow: hidden; position: relative; }
+.hero > .wrap { position: relative; min-height: 640px; }
+.scene { display: none; position: absolute; top: 0; right: 0; width: 60%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%); mask-image: linear-gradient(90deg, transparent 0, #000 14%); }
+.has-gl .hero > .wrap > div:first-child { max-width: 500px; }
+.has-gl .hero h1 { font-size: clamp(40px, 5vw, 64px); }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.has-gl .scene { display: block; } .has-gl .hero svg.art { visibility: hidden; }
+.hero .stats { position: relative; background: #071628; }
 .hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; padding-top: 96px; padding-bottom: 72px; }
 .eyebrow { font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sky); margin-bottom: 18px; }
 .view[lang="zh-Hans"] .eyebrow { letter-spacing: 0.3em; font-size: 15px; }
@@ -211,6 +219,14 @@ footer img { height: 16px; width: auto; filter: brightness(0) invert(1); opacity
 .stripwrap svg { display: block; width: 100%; min-width: 760px; height: auto; }
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.in { opacity: 1; transform: none; }
+.steps5 { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; position: relative; }
+.steps5 li { position: relative; }
+.steps5 img { display: block; width: 100%; height: auto; }
+.steps5 li + li::before { content: ""; position: absolute; top: 37%; left: -22px; width: 26px; border-top: 2px dotted var(--gold); opacity: .8; }
+.steps5 small { display: block; margin-top: 8px; font-family: var(--display); font-weight: 600; letter-spacing: 0.14em; font-size: 13px; color: var(--sky); }
+.steps5 b { display: block; font-family: var(--display); font-weight: 700; font-size: 21px; line-height: 1.25; color: #fff; margin-top: 2px; }
+.steps5 p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #a9bbd0; }
+@media (max-width: 900px) { .steps5 { grid-template-columns: 1fr; gap: 0; } .steps5 li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px dashed rgba(242, 180, 65, 0.4); } .steps5 li:first-child { border-top: 0; } .steps5 li + li::before { display: none; } .steps5 small { margin-top: 0; } }
 .stripm { display: none; list-style: none; margin: 28px 0 0; padding: 0; }
 .stripm li { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center; padding: 14px 0; border-top: 1px dashed rgba(242, 180, 65, 0.45); }
 .stripm li:first-child { border-top: 0; }
@@ -225,6 +241,10 @@ footer img { height: 16px; width: auto; filter: brightness(0) invert(1); opacity
   .hero .wrap, .split, .calc, .contact-wrap { grid-template-columns: 1fr; gap: 36px; }
   .hero .wrap { padding-top: 56px; padding-bottom: 48px; }
   .hero svg.art { max-width: 420px; }
+  .hero > .wrap { min-height: 0; } .has-gl .hero > .wrap > div:first-child { max-width: none; } .has-gl .hero svg.art { display: none; }
+  .scene { position: relative; width: auto; height: auto; aspect-ratio: 3 / 2; margin-top: 8px; -webkit-mask-image: none; mask-image: none; }
+  .hero > .wrap { padding-bottom: 12px; }
+  .hero { display: flex; flex-direction: column; } .hero > .wrap { order: 1; width: 100%; } .hero > .scene { order: 2; } .hero > .stats { order: 3; }
   .grid3, .grid2 { grid-template-columns: 1fr; }
   .flow { grid-template-columns: 1fr 1fr; gap: 34px 0; } .flow li:nth-child(2)::after { display: none; }
   .chips, .prep { grid-template-columns: 1fr 1fr; }
@@ -240,20 +260,21 @@ footer img { height: 16px; width: auto; filter: brightness(0) invert(1); opacity
 }
 </style>
 </head>
-<body class="show-chinese">
+<body class="show-chinese" id="top">
 
 <!-- ============================== ENGLISH ============================== -->
 
 <!-- ============================== CHINESE ============================== -->
 <article class="view" id="chinese" lang="zh-Hans">
   <header class="bar"><div class="wrap">
-    <img src="/logo.png" width="1400" height="136" alt="Meimen 美门">
+    <a class="home" href="#top" aria-label="Meimen, back to top"><img src="/logo.png" width="1400" height="136" alt="Meimen 美门"></a>
     <nav aria-label="页面导航"><a href="#zh-compare">两条路</a><a href="#zh-services">服务清单</a><a href="#zh-calc">算一笔账</a></nav>
     <a class="lang" href="/?buyers" lang="en">For US buyers</a>
     <a class="btn" href="#zh-contact-sec">联系我们</a>
   </div></header>
 
   <section class="hero">
+    <div class="scene"><canvas role="img" aria-label="An illustrated Meimen warehouse in Houston. A forklift carries a crate in through a loading bay and drives back out."></canvas></div>
     <div class="wrap">
       <div>
         <p class="eyebrow">工业品 · 美国休斯敦</p>
@@ -280,7 +301,7 @@ footer img { height: 16px; width: auto; filter: brightness(0) invert(1); opacity
 
   <section class="band dark"><div class="wrap reveal">
     <p class="kicker">怎么运作</p><h2>从中国工厂，到美国客户手里。</h2>
-    <div class="stripwrap"><svg class="iso" viewBox="-84 -90 944 208" role="img" aria-label="From the factory in China, by sea, to stock in Houston, by truck to US plants"><style>.rt{fill:none;stroke:#f2b441;stroke-width:2.2;stroke-dasharray:2 9;stroke-linecap:round}.sea{fill:none;stroke:#7cc0f2;stroke-opacity:.45;stroke-width:1.2;stroke-linecap:round}.l1{font:600 12px "Barlow Semi Condensed","Noto Sans SC",sans-serif;letter-spacing:2.5px;fill:#7cc0f2;text-anchor:middle}.l2{font:700 18px "Barlow Semi Condensed","Noto Sans SC",sans-serif;fill:#fff;text-anchor:middle}</style><path d="M0.0 48.0L776.0 48.0" class="rt"/><path d="M139.4 -29.5L152.4 -22.0L152.4 -31.0L139.4 -38.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M171.5 -33.0L152.4 -22.0L152.4 -31.0L171.5 -42.0Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M158.5 -49.5L171.5 -42.0L152.4 -31.0L139.4 -38.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M730.1 -45.5L756.0 -30.5L756.0 -42.5L730.1 -57.5Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M773.4 -40.5L756.0 -30.5L756.0 -42.5L773.4 -52.5Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M747.4 -67.5L773.4 -52.5L756.0 -42.5L730.1 -57.5Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M146.4 -34.5L159.3 -27.0L159.3 -36.0L146.4 -43.5Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M178.4 -38.0L159.3 -27.0L159.3 -36.0L178.4 -47.0Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M165.4 -54.5L178.4 -47.0L159.3 -36.0L146.4 -43.5Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M154.2 -21.0L167.1 -13.5L167.1 -22.5L154.2 -30.0Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M186.2 -24.5L167.1 -13.5L167.1 -22.5L186.2 -33.5Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M173.2 -41.0L186.2 -33.5L167.1 -22.5L154.2 -30.0Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M548.2 -10.5L555.1 -6.5L555.1 -10.5L548.2 -14.5Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M570.7 -15.5L555.1 -6.5L555.1 -10.5L570.7 -19.5Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M563.8 -23.5L570.7 -19.5L555.1 -10.5L548.2 -14.5Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M707.5 -16.5L759.5 13.5L759.5 -8.5L707.5 -38.5Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M799.3 -9.5L759.5 13.5L759.5 -8.5L799.3 -31.5Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M747.4 -61.5L799.3 -31.5L759.5 -8.5L707.5 -38.5Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M161.1 -26.0L174.1 -18.5L174.1 -27.5L161.1 -35.0Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M193.1 -29.5L174.1 -18.5L174.1 -27.5L193.1 -38.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M180.1 -46.0L193.1 -38.5L174.1 -27.5L161.1 -35.0Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M308.3 -16.0L382.8 27.0L382.8 -3.0L308.3 -46.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M434.7 -3.0L382.8 27.0L382.8 -3.0L434.7 -33.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M360.3 -76.0L434.7 -33.0L382.8 -3.0L308.3 -46.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M318.7 -46.0L382.8 -9.0L382.8 -13.0L318.7 -50.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M424.4 -33.0L382.8 -9.0L382.8 -13.0L424.4 -37.0Z" fill="#143a63" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M360.3 -74.0L424.4 -37.0L382.8 -13.0L318.7 -50.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-58.9 -12.0L1.7 23.0L1.7 -3.0L-58.9 -38.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M39.8 1.0L1.7 23.0L1.7 -3.0L39.8 -25.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-20.8 -60.0L39.8 -25.0L1.7 -3.0L-58.9 -38.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M544.7 -16.5L584.6 6.5L584.6 -13.5L544.7 -36.5Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M600.2 -2.5L584.6 6.5L584.6 -13.5L600.2 -22.5Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M560.3 -45.5L600.2 -22.5L584.6 -13.5L544.7 -36.5Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M-46.8 -37.0L0.0 -10.0L0.0 -16.0L-46.8 -43.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M27.7 -26.0L0.0 -10.0L0.0 -16.0L27.7 -32.0Z" fill="#143a63" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-19.1 -59.0L27.7 -32.0L0.0 -16.0L-46.8 -43.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M168.9 -12.5L181.9 -5.0L181.9 -14.0L168.9 -21.5Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M200.9 -16.0L181.9 -5.0L181.9 -14.0L200.9 -25.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M187.9 -32.5L200.9 -25.0L181.9 -14.0L168.9 -21.5Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M175.8 -17.5L188.8 -10.0L188.8 -19.0L175.8 -26.5Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M207.8 -21.0L188.8 -10.0L188.8 -19.0L207.8 -30.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M194.9 -37.5L207.8 -30.0L188.8 -19.0L175.8 -26.5Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M129.0 -22.5L233.0 37.5L233.0 28.5L129.0 -31.5Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M258.9 22.5L233.0 37.5L233.0 28.5L258.9 13.5Z" fill="#143a63" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M155.0 -46.5L258.9 13.5L233.0 28.5L129.0 -31.5Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M570.7 2.5L577.6 6.5L577.6 2.5L570.7 -1.5Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M593.2 -2.5L577.6 6.5L577.6 2.5L593.2 -6.5Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M586.3 -10.5L593.2 -6.5L577.6 2.5L570.7 -1.5Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M750.0 -19.0L756.0 -15.5L756.0 -41.5L750.0 -45.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M762.1 -19.0L756.0 -15.5L756.0 -41.5L762.1 -45.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M756.0 -48.5L762.1 -45.0L756.0 -41.5L750.0 -45.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M183.6 -4.0L196.6 3.5L196.6 -5.5L183.6 -13.0Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M215.6 -7.5L196.6 3.5L196.6 -5.5L215.6 -16.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M202.6 -24.0L215.6 -16.5L196.6 -5.5L183.6 -13.0Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M-19.1 -21.0L-12.1 -17.0L-12.1 -37.0L-19.1 -41.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-5.2 -21.0L-12.1 -17.0L-12.1 -37.0L-5.2 -41.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-12.1 -45.0L-5.2 -41.0L-12.1 -37.0L-19.1 -41.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M791.1 -26.5V7.5A13.4 7.8 0 0 0 818.0 7.5V-26.5" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3"/><ellipse cx="804.5" cy="-26.5" rx="13.4" ry="7.8" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3"/><path d="M-8.7 -15.0L-1.7 -11.0L-1.7 -41.0L-8.7 -45.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.2 -15.0L-1.7 -11.0L-1.7 -41.0L5.2 -45.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-1.7 -49.0L5.2 -45.0L-1.7 -41.0L-8.7 -45.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M427.0 11.5L438.2 18.0L438.2 8.0L427.0 1.5Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M449.5 11.5L438.2 18.0L438.2 8.0L449.5 1.5Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M438.2 -5.0L449.5 1.5L438.2 8.0L427.0 1.5Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M588.9 8.0L601.0 15.0L601.0 -0.0L588.9 -7.0Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M614.9 7.0L601.0 15.0L601.0 -0.0L614.9 -8.0Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M602.8 -15.0L614.9 -8.0L601.0 -0.0L588.9 -7.0Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M198.3 4.5L211.3 12.0L211.3 3.0L198.3 -4.5Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M230.4 1.0L211.3 12.0L211.3 3.0L230.4 -8.0Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M217.4 -15.5L230.4 -8.0L211.3 3.0L198.3 -4.5Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M591.5 14.5L598.4 18.5L598.4 14.5L591.5 10.5Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M614.0 9.5L598.4 18.5L598.4 14.5L614.0 5.5Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M607.1 1.5L614.0 5.5L598.4 14.5L591.5 10.5Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M439.9 19.0L451.2 25.5L451.2 15.5L439.9 9.0Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M462.5 19.0L451.2 25.5L451.2 15.5L462.5 9.0Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M451.2 2.5L462.5 9.0L451.2 15.5L439.9 9.0Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M12.1 21.0L31.2 32.0L31.2 16.0L12.1 5.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M55.4 18.0L31.2 32.0L31.2 16.0L55.4 2.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M36.4 -9.0L55.4 2.0L31.2 16.0L12.1 5.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M768.6 -5.5V20.5A13.4 7.8 0 0 0 795.5 20.5V-5.5" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3"/><ellipse cx="782.0" cy="-5.5" rx="13.4" ry="7.8" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3"/><path d="M218.2 15.0L232.1 23.0L232.1 1.0L218.2 -7.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M249.4 13.0L232.1 23.0L232.1 1.0L249.4 -9.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M235.6 -17.0L249.4 -9.0L232.1 1.0L218.2 -7.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M406.2 23.5L417.4 30.0L417.4 20.0L406.2 13.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M428.7 23.5L417.4 30.0L417.4 20.0L428.7 13.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M417.4 7.0L428.7 13.5L417.4 20.0L406.2 13.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M406.2 12.5L417.4 19.0L417.4 9.0L406.2 2.5Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M428.7 12.5L417.4 19.0L417.4 9.0L428.7 2.5Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M417.4 -4.0L428.7 2.5L417.4 9.0L406.2 2.5Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M406.2 1.5L417.4 8.0L417.4 -2.0L406.2 -8.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M428.7 1.5L417.4 8.0L417.4 -2.0L428.7 -8.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M417.4 -15.0L428.7 -8.5L417.4 -2.0L406.2 -8.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M805.2 -18.5V25.5A9.8 5.6 0 0 0 824.7 25.5V-18.5" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3"/><ellipse cx="814.9" cy="-18.5" rx="9.8" ry="5.6" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3"/><path d="M419.2 31.0L430.4 37.5L430.4 27.5L419.2 21.0Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M441.7 31.0L430.4 37.5L430.4 27.5L441.7 21.0Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M430.4 14.5L441.7 21.0L430.4 27.5L419.2 21.0Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M419.2 20.0L430.4 26.5L430.4 16.5L419.2 10.0Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M441.7 20.0L430.4 26.5L430.4 16.5L441.7 10.0Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M430.4 3.5L441.7 10.0L430.4 16.5L419.2 10.0Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M432.1 38.5L443.4 45.0L443.4 35.0L432.1 28.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M454.7 38.5L443.4 45.0L443.4 35.0L454.7 28.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M443.4 22.0L454.7 28.5L443.4 35.0L432.1 28.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><text x="0.0" y="78.0" class="l1">01</text><text x="0.0" y="100.0" class="l2">中国工厂</text><text x="194.0" y="78.0" class="l1">02</text><text x="194.0" y="100.0" class="l2">海运</text><text x="388.0" y="78.0" class="l1">03</text><text x="388.0" y="100.0" class="l2">休斯敦现货</text><text x="582.0" y="78.0" class="l1">04</text><text x="582.0" y="100.0" class="l2">本地配送</text><text x="776.0" y="78.0" class="l1">05</text><text x="776.0" y="100.0" class="l2">美国客户</text></svg></div><ol class="stripm"><li><svg class="isom" viewBox="-46 -34 130 108" aria-hidden="true" aria-label=""><style>.rt{fill:none;stroke:#f2b441;stroke-width:2.2;stroke-dasharray:2 9;stroke-linecap:round}.sea{fill:none;stroke:#7cc0f2;stroke-opacity:.45;stroke-width:1.2;stroke-linecap:round}.l1{font:600 12px "Barlow Semi Condensed","Noto Sans SC",sans-serif;letter-spacing:2.5px;fill:#7cc0f2;text-anchor:middle}.l2{font:700 18px "Barlow Semi Condensed","Noto Sans SC",sans-serif;fill:#fff;text-anchor:middle}</style><path d="M-38.1 22.0L22.5 57.0L22.5 31.0L-38.1 -4.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M60.6 35.0L22.5 57.0L22.5 31.0L60.6 9.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M0.0 -26.0L60.6 9.0L22.5 31.0L-38.1 -4.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-26.0 -3.0L20.8 24.0L20.8 18.0L-26.0 -9.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M48.5 8.0L20.8 24.0L20.8 18.0L48.5 2.0Z" fill="#143a63" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M1.7 -25.0L48.5 2.0L20.8 18.0L-26.0 -9.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M1.7 13.0L8.7 17.0L8.7 -3.0L1.7 -7.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M15.6 13.0L8.7 17.0L8.7 -3.0L15.6 -7.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.7 -11.0L15.6 -7.0L8.7 -3.0L1.7 -7.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M12.1 19.0L19.1 23.0L19.1 -7.0L12.1 -11.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M26.0 19.0L19.1 23.0L19.1 -7.0L26.0 -11.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M19.1 -15.0L26.0 -11.0L19.1 -7.0L12.1 -11.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M32.9 55.0L52.0 66.0L52.0 50.0L32.9 39.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M76.2 52.0L52.0 66.0L52.0 50.0L76.2 36.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M57.2 25.0L76.2 36.0L52.0 50.0L32.9 39.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/></svg><div><small>01</small><b>中国工厂</b></div></li><li><svg class="isom" viewBox="-34 -25 146 108" aria-hidden="true" aria-label=""><style>.rt{fill:none;stroke:#f2b441;stroke-width:2.2;stroke-dasharray:2 9;stroke-linecap:round}.sea{fill:none;stroke:#7cc0f2;stroke-opacity:.45;stroke-width:1.2;stroke-linecap:round}.l1{font:600 12px "Barlow Semi Condensed","Noto Sans SC",sans-serif;letter-spacing:2.5px;fill:#7cc0f2;text-anchor:middle}.l2{font:700 18px "Barlow Semi Condensed","Noto Sans SC",sans-serif;fill:#fff;text-anchor:middle}</style><path d="M-15.6 8.0L-2.6 15.5L-2.6 6.5L-15.6 -1.0Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M16.5 4.5L-2.6 15.5L-2.6 6.5L16.5 -4.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M3.5 -12.0L16.5 -4.5L-2.6 6.5L-15.6 -1.0Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M-8.7 3.0L4.3 10.5L4.3 1.5L-8.7 -6.0Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M23.4 -0.5L4.3 10.5L4.3 1.5L23.4 -9.5Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M10.4 -17.0L23.4 -9.5L4.3 1.5L-8.7 -6.0Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M-0.9 16.5L12.1 24.0L12.1 15.0L-0.9 7.5Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M31.2 13.0L12.1 24.0L12.1 15.0L31.2 4.0Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M18.2 -3.5L31.2 4.0L12.1 15.0L-0.9 7.5Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.1 11.5L19.1 19.0L19.1 10.0L6.1 2.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M38.1 8.0L19.1 19.0L19.1 10.0L38.1 -1.0Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M25.1 -8.5L38.1 -1.0L19.1 10.0L6.1 2.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M13.9 25.0L26.8 32.5L26.8 23.5L13.9 16.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M45.9 21.5L26.8 32.5L26.8 23.5L45.9 12.5Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M32.9 5.0L45.9 12.5L26.8 23.5L13.9 16.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M20.8 20.0L33.8 27.5L33.8 18.5L20.8 11.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M52.8 16.5L33.8 27.5L33.8 18.5L52.8 7.5Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M39.8 -0.0L52.8 7.5L33.8 18.5L20.8 11.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-26.0 15.0L77.9 75.0L77.9 66.0L-26.0 6.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M103.9 60.0L77.9 75.0L77.9 66.0L103.9 51.0Z" fill="#143a63" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M0.0 -9.0L103.9 51.0L77.9 66.0L-26.0 6.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M28.6 33.5L41.6 41.0L41.6 32.0L28.6 24.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M60.6 30.0L41.6 41.0L41.6 32.0L60.6 21.0Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M47.6 13.5L60.6 21.0L41.6 32.0L28.6 24.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M43.3 42.0L56.3 49.5L56.3 40.5L43.3 33.0Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M75.3 38.5L56.3 49.5L56.3 40.5L75.3 29.5Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M62.4 22.0L75.3 29.5L56.3 40.5L43.3 33.0Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M63.2 52.5L77.1 60.5L77.1 38.5L63.2 30.5Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M94.4 50.5L77.1 60.5L77.1 38.5L94.4 28.5Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M80.5 20.5L94.4 28.5L77.1 38.5L63.2 30.5Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/></svg><div><small>02</small><b>海运</b></div></li><li><svg class="isom" viewBox="-60 -38 170 137" aria-hidden="true" aria-label=""><style>.rt{fill:none;stroke:#f2b441;stroke-width:2.2;stroke-dasharray:2 9;stroke-linecap:round}.sea{fill:none;stroke:#7cc0f2;stroke-opacity:.45;stroke-width:1.2;stroke-linecap:round}.l1{font:600 12px "Barlow Semi Condensed","Noto Sans SC",sans-serif;letter-spacing:2.5px;fill:#7cc0f2;text-anchor:middle}.l2{font:700 18px "Barlow Semi Condensed","Noto Sans SC",sans-serif;fill:#fff;text-anchor:middle}</style><path d="M-52.0 30.0L22.5 73.0L22.5 43.0L-52.0 -0.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M74.5 43.0L22.5 73.0L22.5 43.0L74.5 13.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M0.0 -30.0L74.5 13.0L22.5 43.0L-52.0 -0.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-41.6 -0.0L22.5 37.0L22.5 33.0L-41.6 -4.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M64.1 13.0L22.5 37.0L22.5 33.0L64.1 9.0Z" fill="#143a63" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M0.0 -28.0L64.1 9.0L22.5 33.0L-41.6 -4.0Z" fill="#1b4a7c" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M66.7 57.5L77.9 64.0L77.9 54.0L66.7 47.5Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M89.2 57.5L77.9 64.0L77.9 54.0L89.2 47.5Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M77.9 41.0L89.2 47.5L77.9 54.0L66.7 47.5Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M79.7 65.0L90.9 71.5L90.9 61.5L79.7 55.0Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M102.2 65.0L90.9 71.5L90.9 61.5L102.2 55.0Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M90.9 48.5L102.2 55.0L90.9 61.5L79.7 55.0Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M45.9 69.5L57.2 76.0L57.2 66.0L45.9 59.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M68.4 69.5L57.2 76.0L57.2 66.0L68.4 59.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M57.2 53.0L68.4 59.5L57.2 66.0L45.9 59.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M45.9 58.5L57.2 65.0L57.2 55.0L45.9 48.5Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M68.4 58.5L57.2 65.0L57.2 55.0L68.4 48.5Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M57.2 42.0L68.4 48.5L57.2 55.0L45.9 48.5Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M45.9 47.5L57.2 54.0L57.2 44.0L45.9 37.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M68.4 47.5L57.2 54.0L57.2 44.0L68.4 37.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M57.2 31.0L68.4 37.5L57.2 44.0L45.9 37.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M58.9 77.0L70.1 83.5L70.1 73.5L58.9 67.0Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M81.4 77.0L70.1 83.5L70.1 73.5L81.4 67.0Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M70.1 60.5L81.4 67.0L70.1 73.5L58.9 67.0Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M58.9 66.0L70.1 72.5L70.1 62.5L58.9 56.0Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M81.4 66.0L70.1 72.5L70.1 62.5L81.4 56.0Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M70.1 49.5L81.4 56.0L70.1 62.5L58.9 56.0Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M71.9 84.5L83.1 91.0L83.1 81.0L71.9 74.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M94.4 84.5L83.1 91.0L83.1 81.0L94.4 74.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M83.1 68.0L94.4 74.5L83.1 81.0L71.9 74.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/></svg><div><small>03</small><b>休斯敦现货</b></div></li><li><svg class="isom" viewBox="-24 -32 86 80" aria-hidden="true" aria-label=""><style>.rt{fill:none;stroke:#f2b441;stroke-width:2.2;stroke-dasharray:2 9;stroke-linecap:round}.sea{fill:none;stroke:#7cc0f2;stroke-opacity:.45;stroke-width:1.2;stroke-linecap:round}.l1{font:600 12px "Barlow Semi Condensed","Noto Sans SC",sans-serif;letter-spacing:2.5px;fill:#7cc0f2;text-anchor:middle}.l2{font:700 18px "Barlow Semi Condensed","Noto Sans SC",sans-serif;fill:#fff;text-anchor:middle}</style><path d="M-12.1 11.0L-5.2 15.0L-5.2 11.0L-12.1 7.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M10.4 6.0L-5.2 15.0L-5.2 11.0L10.4 2.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M3.5 -2.0L10.4 2.0L-5.2 11.0L-12.1 7.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-15.6 5.0L24.2 28.0L24.2 8.0L-15.6 -15.0Z" fill="#5aa3d8" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M39.8 19.0L24.2 28.0L24.2 8.0L39.8 -1.0Z" fill="#3f86bb" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M0.0 -24.0L39.8 -1.0L24.2 8.0L-15.6 -15.0Z" fill="#7cc0f2" stroke="#cfe9fb" stroke-width="1.3" stroke-linejoin="round"/><path d="M10.4 24.0L17.3 28.0L17.3 24.0L10.4 20.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M32.9 19.0L17.3 28.0L17.3 24.0L32.9 15.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M26.0 11.0L32.9 15.0L17.3 24.0L10.4 20.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M28.6 29.5L40.7 36.5L40.7 21.5L28.6 14.5Z" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M54.6 28.5L40.7 36.5L40.7 21.5L54.6 13.5Z" fill="#b97f1c" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M42.4 6.5L54.6 13.5L40.7 21.5L28.6 14.5Z" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3" stroke-linejoin="round"/><path d="M31.2 36.0L38.1 40.0L38.1 36.0L31.2 32.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M53.7 31.0L38.1 40.0L38.1 36.0L53.7 27.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M46.8 23.0L53.7 27.0L38.1 36.0L31.2 32.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/></svg><div><small>04</small><b>本地配送</b></div></li><li><svg class="isom" viewBox="-48 -36 133 115" aria-hidden="true" aria-label=""><style>.rt{fill:none;stroke:#f2b441;stroke-width:2.2;stroke-dasharray:2 9;stroke-linecap:round}.sea{fill:none;stroke:#7cc0f2;stroke-opacity:.45;stroke-width:1.2;stroke-linecap:round}.l1{font:600 12px "Barlow Semi Condensed","Noto Sans SC",sans-serif;letter-spacing:2.5px;fill:#7cc0f2;text-anchor:middle}.l2{font:700 18px "Barlow Semi Condensed","Noto Sans SC",sans-serif;fill:#fff;text-anchor:middle}</style><path d="M-17.3 -6.0L8.7 9.0L8.7 -3.0L-17.3 -18.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M26.0 -1.0L8.7 9.0L8.7 -3.0L26.0 -13.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M0.0 -28.0L26.0 -13.0L8.7 -3.0L-17.3 -18.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M-39.8 23.0L12.1 53.0L12.1 31.0L-39.8 1.0Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M52.0 30.0L12.1 53.0L12.1 31.0L52.0 8.0Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M0.0 -22.0L52.0 8.0L12.1 31.0L-39.8 1.0Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M2.6 20.5L8.7 24.0L8.7 -2.0L2.6 -5.5Z" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M14.7 20.5L8.7 24.0L8.7 -2.0L14.7 -5.5Z" fill="#0e2948" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.7 -9.0L14.7 -5.5L8.7 -2.0L2.6 -5.5Z" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3" stroke-linejoin="round"/><path d="M43.7 13.0V47.0A13.4 7.8 0 0 0 70.6 47.0V13.0" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3"/><ellipse cx="57.2" cy="13.0" rx="13.4" ry="7.8" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3"/><path d="M21.2 34.0V60.0A13.4 7.8 0 0 0 48.1 60.0V34.0" fill="#16406e" stroke="#8cc8f5" stroke-width="1.3"/><ellipse cx="34.6" cy="34.0" rx="13.4" ry="7.8" fill="#12335a" stroke="#8cc8f5" stroke-width="1.3"/><path d="M57.8 21.0V65.0A9.8 5.6 0 0 0 77.3 65.0V21.0" fill="#d99a2b" stroke="#ffd98a" stroke-width="1.3"/><ellipse cx="67.5" cy="21.0" rx="9.8" ry="5.6" fill="#f2b441" stroke="#ffd98a" stroke-width="1.3"/></svg><div><small>05</small><b>美国客户</b></div></li></ol>
+    <ol class="steps5"><li><picture><source srcset="/steps/01-proven-factory.png" media="(prefers-reduced-motion: reduce)"><img src="/steps/01-proven-factory.webp" width="400" height="300" alt="" loading="lazy" decoding="async"></picture><div><small>01</small><b>中国工厂</b><p>您的产品，在本土市场已经站稳。</p></div></li><li><picture><source srcset="/steps/02-ocean-freight.png" media="(prefers-reduced-motion: reduce)"><img src="/steps/02-ocean-freight.webp" width="400" height="300" alt="" loading="lazy" decoding="async"></picture><div><small>02</small><b>海运</b><p>从中国港口运到休斯敦港。</p></div></li><li><picture><source srcset="/steps/03-houston-stock.png" media="(prefers-reduced-motion: reduce)"><img src="/steps/03-houston-stock.webp" width="400" height="300" alt="" loading="lazy" decoding="async"></picture><div><small>03</small><b>休斯敦现货</b><p>库存放在港口附近的合作仓库。</p></div></li><li><picture><source srcset="/steps/04-local-delivery.png" media="(prefers-reduced-motion: reduce)"><img src="/steps/04-local-delivery.webp" width="400" height="300" alt="" loading="lazy" decoding="async"></picture><div><small>04</small><b>本地配送</b><p>客户下单，几天内送达。</p></div></li><li><picture><source srcset="/steps/05-your-plant.png" media="(prefers-reduced-motion: reduce)"><img src="/steps/05-your-plant.webp" width="400" height="300" alt="" loading="lazy" decoding="async"></picture><div><small>05</small><b>美国客户</b><p>产品进入美国工厂，本地有人负责。</p></div></li></ol>
     <p class="kicker" style="margin-top:56px">合作流程</p><h3 class="sub" style="margin:0;color:#fff">从签约到第一张订单</h3>
     <ol class="flow">
       <li><small>第一步</small><b>签约</b><span>确定产品线和目标客户，准备认证和资料。</span></li>
@@ -436,6 +457,335 @@ footer img { height: 16px; width: auto; filter: brightness(0) invert(1); opacity
         .then(function () { button.disabled = false; });
     });
   });
+})();
+</script>
+<script>
+(() => {
+'use strict';
+// An original, self-contained orthographic WebGL scene. The forklift's local forward
+// vector is (0,0,-1); its world X remains exactly equal to the right bay center.
+const cvs=document.querySelector('.scene canvas');
+if(!cvs)return;
+const gl=cvs.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+if(!gl)return;
+const V=(x=0,y=0,z=0)=>[x,y,z];
+const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const d=Math.hypot(...a);return a.map(v=>v/d)};
+const color=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const C={bg:color('#061a34'),floor:color('#0b2850'),slab:color('#153653'),wall:color('#153c60'),roof:color('#153958'),roofDark:color('#102c48'),steel:color('#28577a'),dark:color('#0b1a2b'),glass:color('#224d70'),line:color('#6da9d5'),thin:color('#315c80'),grid:color('#1c3d65'),gold:color('#d5a746'),goldLine:color('#f8cd76'),goldDark:color('#856022'),wheel:color('#0b1c2c'),white:color('#d8e7f2')};
+const light=norm([-.4,1,.65]);
+const shade=(c,n,k=1)=>c.map(v=>Math.min(1,v*(.71+.29*Math.max(0,dot(light,n)))*k));
+let staticMesh={faces:[],lines:[]}, dynamicMesh={faces:[],lines:[]}, M=staticMesh;
+const line=(a,b,c=C.line)=>{M.lines.push(...a,...c,...b,...c)};
+const lineGrad=(a,b,ca,cb)=>M.lines.push(...a,...ca,...b,...cb);
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function gradientQuad(pts,cols){for(let i of [0,1,2,0,2,3])M.faces.push(...pts[i],...cols[i]);}
+function disc(x,z,rx,rz,y,col){for(let i=0;i<32;i++){let a=i*Math.PI/16,b=(i+1)*Math.PI/16;poly([[x,y,z],[x+rx*Math.cos(a),y,z+rz*Math.sin(a)],[x+rx*Math.cos(b),y,z+rz*Math.sin(b)]],col,false);}}
+function poly(pts,c,lit=true){
+ const n=norm(cross(sub(pts[1],pts[0]),sub(pts[2],pts[0])));
+ const cc=lit?shade(c,n):c;
+ for(let i=1;i<pts.length-1;i++) for(const p of [pts[0],pts[i],pts[i+1]]) M.faces.push(...p,...cc);
+}
+function quad(a,b,c,d,col,lit=true){poly([a,b,c,d],col,lit)}
+function box(x,y,z,w,h,d,col,edge=C.line,edgeMode=true){
+ const X=x+w,Y=y+h,Z=z+d;
+ const p=[[x,y,z],[X,y,z],[X,Y,z],[x,Y,z],[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]];
+ const fs=[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]];
+ for(const f of fs)poly(f.map(i=>p[i]),col);
+ if(edgeMode) for(const [a,b] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]])line(p[a],p[b],edge);
+}
+function cylinderX(x,y,z,r,l,col,edge=C.line,phase=0,spokes=false){
+ const n=24, a=[],b=[];
+ for(let i=0;i<n;i++){let t=i*2*Math.PI/n;a.push([x-l/2,y+r*Math.cos(t),z+r*Math.sin(t)]);b.push([x+l/2,y+r*Math.cos(t),z+r*Math.sin(t)]);}
+ poly([...a].reverse(),col);poly(b,col);
+ for(let i=0;i<n;i++){let j=(i+1)%n;poly([a[i],a[j],b[j],b[i]],col);line(a[i],a[j],edge);line(b[i],b[j],edge);}
+ if(spokes){
+  for(const side of [-1,1]){let xx=x+side*(l/2+.005);
+   for(let i=0;i<6;i++){let t=phase+i*Math.PI/3;line([xx,y,z],[xx,y+Math.cos(t)*r*.73,z+Math.sin(t)*r*.73],C.thin);}
+  }
+ }
+}
+function pallet(x,y,z,w,d,h=0.12){
+ for(let i=0;i<3;i++)box(x+i*w/3+.025,y,z+.02,.12,h,d-.04,C.steel,C.thin);
+ for(let i=0;i<5;i++)box(x,y+h,z+i*d/5,w,.055,d/5-.045,C.roof,C.thin);
+}
+function crate(x,y,z,w,h,d,amber=false){
+ const col=amber?C.gold:C.wall,e=amber?C.goldLine:C.line;
+ box(x,y,z,w,h,d,col,e);
+ // Seams and corner bands; no stochastic texture or AI-generated content.
+ for(let t=1;t<3;t++){const yy=y+h*t/3;line([x,yy,z+d+.004],[x+w,yy,z+d+.004],amber?C.goldDark:C.thin);line([x+w+.004,yy,z],[x+w+.004,yy,z+d],amber?C.goldDark:C.thin);}
+ for(const t of [.18,.82]){let xx=x+w*t;line([xx,y+h+.006,z],[xx,y+h+.006,z+d],e);line([xx,y,z+d+.006],[xx,y+h,z+d+.006],e);}
+}
+// Full-bleed architectural blueprint backdrop: a continuous floor, subtle pools
+// of navy blue, and fine grid lines that fade softly into the dark background.
+function groundColor(x,z){
+ const f=Math.exp(-((x+.5)**2/165+(z-1.8)**2/200));
+ return mix(C.bg,C.floor,f*.93);
+}
+for(let x=-27;x<27;x++)for(let z=-27;z<27;z++){
+ gradientQuad([[x,-.032,z],[x+1,-.032,z],[x+1,-.032,z+1],[x,-.032,z+1]],
+ [groundColor(x,z),groundColor(x+1,z),groundColor(x+1,z+1),groundColor(x,z+1)]);
+}
+const gridColor=(x,z,major)=>{let f=Math.exp(-(x*x+z*z)/250);return mix(groundColor(x,z),major?C.thin:C.grid,f*(major?.48:.57));};
+for(let i=-24;i<=24;i++)for(let j=-24;j<24;j++){
+ lineGrad([i,-.024,j],[i,-.024,j+1],gridColor(i,j,i%5===0),gridColor(i,j+1,i%5===0));
+ lineGrad([j,-.024,i],[j+1,-.024,i],gridColor(j,i,i%5===0),gridColor(j+1,i,i%5===0));
+}
+// Delicate site-survey perimeter at the foundation (no floating platform).
+for(let p of [0,.18]){
+ let l=-6.9-p,r=7.0+p,f=.28+p,b=-6.55-p;
+ line([l,.010,b],[r,.010,b],C.thin);line([r,.010,b],[r,.010,f],C.line);
+ line([l,.010,b],[l,.010,f],C.thin);
+ line([l,.010,f],[-5.4,.010,f],C.thin);line([5.4,.010,f],[r,.010,f],C.line);
+}
+const bayXs=[-4.15,0,4.15], doorW=2.30, doorH=2.88, H=4.8, x0=-6.65,x1=6.65, zback=-6.25;
+// Building shell. The front wall is actually partitioned around three OPEN bays.
+box(x0,0,zback,.23,H,6.25,C.wall);
+box(x1-.23,0,zback,.23,H,6.25,C.wall);
+box(x0,0,zback,x1-x0,H,.22,C.wall);
+box(x0,H-.16,zback,x1-x0,.16,6.25,C.roof);
+box(x0-.12,H,zback-.12,x1-x0+.24,.12,6.49,C.roofDark);
+box(-9.35,0,-6.55,2.70,4.18,4.0,C.wall,C.line);
+box(-9.43,4.18,-6.63,2.78,.11,4.16,C.roofDark,C.line);
+for(let x=-9.20;x<-6.65;x+=.68)line([x,4.30,-6.61],[x,4.30,-2.48],C.thin);
+
+let last=x0;
+for(let bx of bayXs){
+ const L=bx-doorW/2,R=bx+doorW/2;
+ box(last,0,-.24,L-last,H,.24,C.wall,C.line);
+ last=R;
+}
+box(last,0,-.24,x1-last,H,.24,C.wall);
+box(x0,doorH,-.24,x1-x0,H-doorH,.24,C.wall);
+// Roof seams + side cladding
+for(let x=-6;x<6.5;x+=1.02)line([x,H+.125,zback-.1],[x,H+.125,.1],C.thin);
+for(let z=-5.3;z<0;z+=1.08)line([x0-.1,H+.126,z],[x1+.1,H+.126,z],C.thin);
+for(let z=-5.95;z<0;z+=.77)line([x1+.003,.12,z],[x1+.003,H-.05,z],C.thin);
+for(let y=.55;y<H;y+=.64)line([x1+.004,y,zback+.05],[x1+.004,y,-.03],C.thin);
+// Remove the dense cladding lines behind the bilingual building logo.
+for(let x=-6.35;x<6.5;x+=.64){
+ if(Math.abs(x)>4.25)line([x,doorH+.12,.006],[x,H-.1,.006],C.thin);
+ else {line([x,doorH+.12,.006],[x,3.51,.006],C.thin);line([x,4.46,.006],[x,H-.1,.006],C.thin);}
+}
+const signColor=color('#f1f6ff');
+// Two rising angular ribbons: the mark in the earlier approved concept.
+function logoPoly(points){poly(points.map(([x,y])=>[-3.83+x,3.65+y,.022]),signColor,false);}
+logoPoly([[0,0],[.49,.63],[.77,.63],[.28,0]]);
+logoPoly([[.49,.63],[.77,.63],[.96,.38],[.71,.38]]);
+logoPoly([[.64,0],[1.12,.65],[1.40,.65],[.92,0]]);
+logoPoly([[1.12,.65],[1.40,.65],[1.90,0],[1.58,0]]);
+function signType(data,x,y,h){const [w,hh,runs]=data,k=h/hh;for(const [a,b,c,d] of runs){
+ let x0=x+a*k,x1=x+c*k,y0=y+(hh-d)*k,y1=y+(hh-b)*k;
+ quad([x0,y0,.023],[x1,y0,.023],[x1,y1,.023],[x0,y1,.023],signColor,false);
+ }}
+signType([495,87,[[411,0,431,1],[8,0,36,2],[226,0,254,2],[411,1,432,2],[76,0,104,3],[294,0,322,3],[411,2,433,4],[226,2,255,4],[8,2,37,4],[293,3,322,6],[75,3,104,6],[411,4,434,6],[8,4,38,7],[226,4,256,7],[411,6,435,7],[74,6,104,9],[292,6,322,9],[411,7,436,9],[8,7,39,10],[226,7,257,10],[411,9,437,10],[73,9,104,12],[291,9,322,12],[411,10,438,12],[226,10,258,13],[8,10,40,13],[411,12,439,14],[120,0,179,15],[338,0,397,15],[72,12,104,15],[290,12,322,15],[411,14,440,15],[8,13,41,16],[226,13,259,16],[411,15,441,17],[289,15,322,18],[71,15,104,18],[411,17,442,18],[8,16,42,19],[226,16,260,19],[411,18,443,20],[70,18,86,21],[288,18,304,21],[27,19,43,21],[245,19,261,21],[411,20,444,21],[69,21,85,23],[245,21,262,23],[287,21,303,23],[411,21,445,23],[27,21,44,23],[28,23,44,24],[246,23,262,24],[286,23,303,25],[429,23,446,25],[68,23,85,25],[68,25,84,26],[286,25,302,26],[430,25,447,26],[87,18,104,27],[305,18,322,27],[28,24,45,27],[246,24,263,27],[430,26,448,27],[411,23,428,28],[67,26,84,28],[285,26,302,28],[431,27,448,28],[285,28,301,29],[67,28,83,29],[431,28,449,29],[29,27,46,30],[247,27,264,30],[432,29,450,31],[66,29,83,32],[284,29,301,32],[30,30,47,33],[248,30,265,33],[433,31,451,33],[30,33,48,34],[248,33,266,34],[434,33,452,34],[65,32,82,35],[283,32,300,35],[434,34,453,35],[120,15,138,36],[338,15,356,36],[31,34,48,36],[249,34,266,36],[435,35,453,36],[435,36,454,37],[31,36,49,37],[249,36,267,37],[64,35,81,38],[282,35,299,38],[250,37,267,38],[32,37,49,38],[436,37,455,38],[281,38,299,39],[63,38,81,39],[437,38,455,39],[437,39,456,40],[32,38,50,41],[250,38,268,41],[63,39,80,41],[281,39,298,41],[438,40,456,41],[438,41,457,42],[62,41,80,42],[280,41,298,42],[33,41,50,42],[251,41,268,42],[33,42,51,44],[251,42,269,44],[439,42,458,44],[62,42,79,44],[280,42,297,44],[34,44,51,45],[279,44,297,45],[440,44,459,45],[61,44,79,45],[252,44,269,45],[34,45,52,47],[441,45,460,47],[252,45,270,47],[61,45,78,48],[279,45,296,48],[35,47,52,49],[253,47,270,49],[442,47,461,49],[35,49,53,50],[253,49,271,50],[443,49,462,50],[120,36,176,51],[338,36,394,51],[60,48,77,51],[278,48,295,51],[36,50,53,52],[254,50,271,52],[444,50,463,52],[60,51,76,52],[278,51,294,52],[445,52,464,53],[37,52,53,53],[255,52,271,53],[277,52,294,54],[59,52,76,54],[446,53,464,54],[37,53,54,55],[255,53,272,55],[446,54,465,55],[447,55,465,56],[277,54,293,57],[59,54,75,57],[447,56,466,57],[38,55,54,58],[256,55,272,58],[448,57,466,58],[58,57,74,60],[276,57,292,60],[449,58,467,60],[39,58,55,61],[257,58,273,61],[450,60,468,61],[58,60,73,61],[276,60,291,61],[40,61,55,62],[258,61,273,62],[57,61,73,62],[275,61,291,62],[469,0,487,63],[451,61,468,63],[258,62,274,64],[40,62,56,64],[452,63,487,64],[275,62,290,65],[57,62,72,65],[259,64,274,65],[41,64,56,65],[453,64,487,66],[41,65,71,66],[259,65,289,66],[42,66,71,68],[260,66,289,68],[454,66,487,68],[42,68,70,69],[455,68,487,69],[260,68,288,69],[261,69,288,71],[456,69,487,71],[43,69,70,71],[120,51,138,72],[338,51,356,72],[43,71,69,72],[261,71,287,72],[457,71,487,72],[458,72,487,74],[44,72,69,74],[262,72,287,74],[44,74,68,75],[262,74,286,75],[459,74,487,76],[45,75,68,77],[263,75,286,77],[460,76,487,77],[45,77,67,78],[263,77,285,78],[461,77,487,79],[264,78,285,79],[46,78,67,79],[462,79,487,80],[264,79,284,80],[46,79,66,80],[463,80,487,82],[47,80,66,82],[265,80,284,82],[47,82,65,83],[265,82,283,83],[464,82,487,83],[465,83,487,85],[48,83,65,85],[266,83,283,85],[48,85,64,86],[266,85,282,86],[193,0,211,87],[8,19,26,87],[226,19,244,87],[86,27,104,87],[304,27,322,87],[411,28,429,87],[120,72,179,87],[338,72,397,87],[466,85,487,87],[49,86,64,87],[267,86,282,87]]],-1.71,3.69,.60);
+signType([240,116,[[79,0,80,1],[38,0,39,1],[36,1,40,2],[143,1,145,2],[79,1,84,2],[78,2,88,3],[33,2,41,3],[141,2,146,3],[30,3,41,4],[140,3,147,4],[78,3,92,4],[138,4,148,5],[28,4,42,5],[77,4,95,5],[137,5,149,6],[77,5,94,6],[26,5,43,6],[27,6,43,7],[135,6,150,7],[76,6,93,8],[28,7,44,8],[134,7,150,8],[134,8,151,9],[28,8,45,9],[75,8,92,9],[134,9,152,10],[29,9,45,10],[75,9,91,10],[74,10,91,11],[135,10,153,11],[30,10,46,12],[136,11,154,12],[73,11,90,12],[73,12,89,13],[137,12,155,13],[31,12,47,14],[72,13,89,14],[138,13,155,14],[139,14,156,15],[72,14,88,15],[32,14,47,15],[32,15,45,16],[71,15,87,16],[139,15,157,16],[140,16,158,17],[141,17,158,18],[164,5,231,19],[142,18,159,19],[142,19,160,20],[143,20,161,21],[144,21,161,22],[144,22,162,23],[145,23,162,24],[146,24,160,25],[147,25,159,26],[147,26,157,27],[148,27,156,28],[11,16,109,29],[148,28,155,29],[149,29,153,30],[150,30,152,31],[52,29,67,35],[17,35,104,47],[52,47,67,53],[6,53,115,66],[50,66,66,67],[50,67,65,72],[10,72,112,73],[10,73,113,85],[44,85,75,86],[43,86,76,87],[42,87,77,88],[61,88,78,89],[41,88,60,89],[40,89,59,90],[61,89,80,90],[62,90,81,91],[39,90,58,91],[63,91,82,92],[37,91,58,92],[63,92,84,93],[35,92,57,93],[33,93,56,94],[64,93,86,94],[31,94,56,95],[65,94,88,95],[66,95,90,96],[29,95,55,96],[67,96,93,97],[26,96,54,97],[23,97,53,98],[68,97,96,98],[19,98,52,99],[69,98,100,99],[14,99,51,100],[70,99,105,100],[216,19,231,101],[9,100,50,101],[71,100,112,101],[4,101,48,102],[72,101,117,102],[196,101,198,102],[214,101,231,102],[74,102,116,103],[4,102,47,103],[196,102,231,104],[75,103,115,104],[5,103,45,104],[77,104,115,105],[6,104,44,105],[197,104,230,106],[6,105,42,106],[78,105,114,106],[80,106,113,107],[7,106,40,107],[198,106,230,107],[82,107,113,108],[8,107,37,108],[198,107,229,109],[8,108,35,109],[84,108,112,109],[199,109,228,110],[87,109,111,110],[9,109,32,110],[89,110,111,111],[9,110,29,111],[199,110,227,111],[199,111,226,112],[92,111,110,112],[10,111,25,112],[10,112,21,113],[200,112,224,113],[96,112,110,113],[101,113,109,114],[10,113,17,114],[200,113,222,114],[130,28,144,115],[200,114,217,115],[106,114,109,115]]],1.944,3.64,.70);
+// Door trim, lintels, and interior panels. Interior floor is unobstructed and visible.
+for(let bx of bayXs){
+ let l=bx-doorW/2,r=bx+doorW/2;
+ box(l-.075,0,.006,.075,doorH+.08,.14,C.goldDark,C.goldLine);
+ box(r,0,.006,.075,doorH+.08,.14,C.goldDark,C.goldLine);
+ box(l-.075,doorH,.006,doorW+.15,.09,.14,C.goldDark,C.goldLine);
+ box(l-.12,doorH+.19,.11,doorW+.24,.09,.18,C.steel,C.line);
+ box(l+.16,doorH-.09,.151,doorW-.32,.04,.038,C.goldLine,C.goldLine,false);
+ // A warm lining adds the depth of the original loading-bay illustration.
+ const brass=color('#76603e'),inside=color('#142d4a');
+ for(const bxSide of [l+.006,r-.006])
+  gradientQuad([[bxSide,.02,-.015],[bxSide,doorH-.025,-.015],[bxSide,doorH-.025,-.78],[bxSide,.02,-.78]],[brass,brass,inside,inside]);
+ gradientQuad([[l+.01,doorH-.02,-.02],[r-.01,doorH-.02,-.02],[r-.01,doorH-.02,-.78],[l+.01,doorH-.02,-.78]],[brass,brass,inside,inside]);
+ // dark internal structure; clear bay path for forklift
+ box(l+.02,0,-5.85,doorW-.04,doorH-.05,.06,C.roofDark,C.thin);
+ for(let yy=.35;yy<doorH;yy+=.36)line([l+.04,yy,-5.78],[r-.04,yy,-5.78],C.thin);
+ // warm floor outline and graded apron. Faces are just painted floor, not barriers.
+ const rings=[[-2.0,0],[-.55,.66],[0,.94],[.8,.57],[2.35,0]];
+ const amber=color('#c99747');
+ for(let j=0;j<rings.length-1;j++){
+  let [z,b]=rings[j],[zz,bb]=rings[j+1];
+  let u=doorW*.5+(z>0?z*.15:0),v=doorW*.5+(zz>0?zz*.15:0);
+  for(let k=0;k<6;k++){let a=k/6,p=(k+1)/6, intensity=t=>Math.sin(Math.PI*t)**.7;
+   gradientQuad([[bx-u+2*u*a,.020,z],[bx-u+2*u*p,.020,z],[bx-v+2*v*p,.020,zz],[bx-v+2*v*a,.020,zz]],
+   [mix(groundColor(bx-u+2*u*a,z),amber,b*intensity(a)),mix(groundColor(bx-u+2*u*p,z),amber,b*intensity(p)),mix(groundColor(bx-v+2*v*p,zz),amber,bb*intensity(p)),mix(groundColor(bx-v+2*v*a,zz),amber,bb*intensity(a))]);}
+ }
+ line([l+.06,.025,-2.9],[l+.06,.025,1.7],C.goldDark);line([r-.06,.025,-2.9],[r-.06,.025,1.7],C.goldDark);
+ box(l-.18,0,.19,.09,.60,.10,C.steel,C.goldLine);box(r+.09,0,.19,.09,.60,.10,C.steel,C.goldLine);
+}
+// Secondary utility annex visible to the right rear.
+box(5.3,0,-8.45,2.5,2.2,2.16,C.wall);
+box(5.22,2.2,-8.53,2.66,.15,2.32,C.roofDark,C.line);
+for(let t=0;t<3;t++){box(7.81,.38+t*.53,-8.05,.035,.34,1.32,C.dark,C.thin);}
+// Pallets and stacked industrial crates, in a designated staging area.
+for(let [x,z] of [[-8.8,.25],[-9.35,2.9]]){
+ pallet(x,.02,z,1.9,1.33);
+ for(let i=0;i<2;i++) for(let j=0;j<2;j++)crate(x+.07+i*.88,.20,z+.05+j*.59,.85,.57,.56);
+ crate(x+.49,.78,z+.32,.87,.60,.62);
+}
+// Dock-side truck at the left bay, facing out.
+function truck(x,z){
+ box(x-.78,.57,z-2.4,1.56,1.83,3.96,C.wall);
+ box(x-.80,.60,z-2.40,1.60,.09,4.05,C.steel);
+ box(x-.76,2.40,z-2.40,1.52,.07,4.02,C.roof,C.line);
+ for(let j=0;j<7;j++)line([x+.785,.68,z-2.27+j*.54],[x+.785,2.39,z-2.27+j*.54],C.thin);
+ box(x-.75,.20,z-2.27,1.50,.32,4.75,C.dark,C.thin);
+ box(x-.72,.52,z+1.60,1.44,1.10,1.34,C.steel);
+ box(x-.72,1.62,z+1.68,1.44,.18,1.11,C.roof);
+ box(x-.64,1.16,z+2.947,1.28,.43,.024,C.glass,C.line);
+ line([x,1.18,z+2.976],[x,1.58,z+2.976],C.thin);
+ for(const s of [-1,1]){
+  box(x+s*.727,1.13,z+1.93,.021,.44,.63,C.glass,C.line);
+  box(x+s*.73,.70,z+2.01,.025,.33,.72,C.wall,C.thin);
+  box(x+s*.52,.68,z+2.97,.30,.16,.025,C.white,C.white);
+  for(let dz of [-1.68,-.93,2.24]){cylinderX(x+s*.71,.34,z+dz,.34,.24,C.wheel,C.thin,0,true);cylinderX(x+s*.85,.34,z+dz,.15,.035,C.steel,C.line);}
+ }
+ box(x-.56,.48,z+2.98,1.12,.12,.06,C.dark,C.line);
+}
+disc(-3.75,5.2,1.0,2.95,.014,color('#0a1b2d'));truck(-3.75,4.80);
+// Lane markings: long parallel boundaries and straight dashed centerline into target bay.
+const target=bayXs[2];
+for(let z=2.05;z<8.34;z+=.82){
+ line([target,.031,z],[target,.031,z+.39],C.goldLine);
+}
+for(let s of [-1,1])line([target+s*1.34,.024,1.87],[target+s*1.34,.024,8.3],C.thin);
+for(let z=3.1;z<7.7;z+=1.50)line([-1.25,.027,z],[-1.25,.027,z+.69],C.line);
+// Orthographic camera and program.
+const eye=norm([1.10,.87,1.58]), right=norm(cross([0,1,0],eye)), up=cross(eye,right),center=[0,1.35,.52];
+let halfWidth=12.7, halfHeight=8.45;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+let prog=gl.createProgram();
+gl.attachShader(prog,shader(gl.VERTEX_SHADER,'attribute vec3 aPos;attribute vec3 aColor;uniform vec3 uRight,uUp,uEye,uCenter,uShift;uniform vec2 uScale;uniform float uDepthBias;varying vec3 vColor;void main(){vec3 p=aPos+uShift-uCenter;gl_Position=vec4(dot(p,uRight)*uScale.x,dot(p,uUp)*uScale.y,-dot(p,uEye)/36.0+uDepthBias,1.0);vColor=aColor;}'));
+gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vColor;void main(){gl_FragColor=vec4(vColor,1.0);}'));
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+let ap=gl.getAttribLocation(prog,'aPos'),ac=gl.getAttribLocation(prog,'aColor'),U=n=>gl.getUniformLocation(prog,n);
+let us=U('uShift'), ub=U('uDepthBias'), scaleU=U('uScale');
+gl.uniform3fv(U('uRight'),right);gl.uniform3fv(U('uUp'),up);gl.uniform3fv(U('uEye'),eye);gl.uniform3fv(U('uCenter'),center);
+function buffer(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return {b,n:data.length/6};}
+const stat={f:buffer(staticMesh.faces),l:buffer(staticMesh.lines)},dynF=gl.createBuffer(),dynL=gl.createBuffer();
+function upload(b,data){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);return {b,n:data.length/6};}
+function draw(o,mode,shift,bias){gl.uniform3fv(us,shift);gl.uniform1f(ub,bias);gl.bindBuffer(gl.ARRAY_BUFFER,o.b);gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(ac);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(ac,3,gl.FLOAT,false,24,12);gl.drawArrays(mode,0,o.n);}
+function forklift(pose){
+ M=dynamicMesh={faces:[],lines:[]};
+ disc(0,-.28,.65,1.42,.023,color('#0a1c30'));
+ const e=C.line;
+ // Local front is NEGATIVE z. Front and rear wheels roll on X axles.
+ box(-.48,.35,-.48,.96,.32,1.10,C.steel,e);
+ box(-.50,.58,.11,1,.40,.54,C.wall,e); // counterweight at rear
+ box(-.37,.66,-.32,.74,.17,.44,C.roofDark,e);
+ box(-.27,.76,.05,.54,.095,.38,C.dark,e); // seat
+ box(-.26,.85,.325,.52,.37,.08,C.dark,e); // back rest
+ // Driver overhead guard
+ for(let x of [-.43,.43])for(let z of [-.32,.53])box(x-.032,.79,z-.032,.064,.99,.064,C.steel,e);
+ box(-.50,1.76,-.40,1.0,.06,1.01,C.wall,e);
+ for(let x=-.35;x<.4;x+=.18)line([x,1.824,-.38],[x,1.824,.59],C.thin);
+ // Steering column, dashboard, counterweight lights
+ box(-.20,.76,-.36,.40,.33,.10,C.steel,e);
+ box(-.08,1.07,-.32,.16,.055,.14,C.dark,e);
+ for(let x of [-.33,.29])box(x,.79,.657,.10,.085,.018,C.goldLine,C.goldLine,false);
+ // Mast rails and actual lift mechanism: cargo is in front of the vehicle.
+ for(let side of [-1,1]){
+  box(side*.37-.05,.22,-.65,.10,1.78,.12,C.steel,e);
+  box(side*.26-.035,.24,-.72,.07,1.65,.07,C.roof,e);
+ }
+ box(-.43,1.91,-.67,.86,.09,.14,C.steel,e);
+ box(-.40,.62,-.73,.8,.09,.10,C.steel,e);
+ box(-.36,.27,-.76,.72,.19,.09,C.steel,e);
+ for(let x of [-.26,.18])box(x,.25,-1.63,.10,.065,.94,C.steel,C.line);
+ // On each trip the cargo is unloaded inside and a new shipment is picked up offscreen.
+ if(pose.loaded){
+   pallet(-.46,.315,-1.61,.92,.76,.08);
+   crate(-.42,.45,-1.57,.84,.67,.69,true);
+ }
+ for(let side of [-1,1]){
+   const frontPhase=-(pose.travel-pose.yaw*side*.48*1.2)/(.27*1.2);
+   const rearPhase=-pose.rearTravel/(.20*1.2);
+   cylinderX(side*.48,.27,-.37,.27,.19,C.wheel,C.thin,frontPhase,true);
+   cylinderX(side*.59,.27,-.37,.115,.035,C.steel,e,frontPhase,true);
+   // The rear axle steers; rotate each rear wheel around its own kingpin.
+   const f0=M.faces.length,l0=M.lines.length;
+   cylinderX(side*.45,.20,.47,.20,.16,C.wheel,C.thin,rearPhase,true);
+   cylinderX(side*.55,.20,.47,.086,.030,C.steel,e,rearPhase,true);
+   const c=Math.cos(pose.steer),k=Math.sin(pose.steer);
+   for(const [arr,i0] of [[M.faces,f0],[M.lines,l0]])for(let i=i0;i<arr.length;i+=6){
+     const x=arr[i]-side*.45,z=arr[i+2]-.47;
+     arr[i]=side*.45+c*x-k*z;arr[i+2]=.47+k*x+c*z;
+   }
+ }
+ // Model origin is moved to the front axle. Yaw is applied as a rigid body;
+ // every visible vertex and wheel rotates together, not as translated sprites.
+ const c=Math.cos(pose.yaw),k=Math.sin(pose.yaw);
+ for(const arr of [M.faces,M.lines])for(let i=0;i<arr.length;i+=6){
+   const x=arr[i]*1.2,z=(arr[i+2]+.37)*1.2;
+   arr[i]=c*x-k*z;arr[i+1]*=1.2;arr[i+2]=k*x+c*z;
+ }
+ M=staticMesh;
+}
+// Continuous kinematic route on the front-axle centerline. Positive travel always
+// moves in the forklift's own forward direction. A conventional three-point turn
+// uses two forward arcs and a short reverse arc entirely INSIDE the warehouse.
+const clamp=t=>Math.max(0,Math.min(1,t));
+const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+function cruise(t,T){ // acceleration, cruise, deceleration, continuous velocity
+ t=Math.max(0,Math.min(T,t));const ramp=Math.min(1.0,T/3),A=T-ramp;
+ if(t<ramp)return .5*t*t/ramp/A;
+ if(t>T-ramp)return 1-.5*(T-t)*(T-t)/ramp/A;
+ return (t-ramp*.5)/A;
+}
+const outsideZ=29.25,insideZ=-3.55,L=1.008;
+const segments=[];let clock=0,cur={x:target,z:outsideZ,yaw:0,travel:0,rearTravel:0,loaded:true,steer:0};
+function addSegment(T,fn){const initial={...cur};segments.push({at:clock,T,initial,fn});cur=fn(initial,1);clock+=T;return cur;}
+function straight(distance,T){
+ addSegment(T,(s,u)=>{const d=distance*cruise(u*T,T);return {...s,x:s.x+d*Math.sin(s.yaw),z:s.z-d*Math.cos(s.yaw),travel:s.travel+d,rearTravel:s.rearTravel+d,steer:0};});
+}
+function pause(T,loaded){addSegment(T,(s,u)=>({...s,loaded:u>=.999?loaded:s.loaded,steer:0}));cur.loaded=loaded;}
+function arc(delta,radius,T){
+ addSegment(T,(s,u)=>{
+   const phi=s.yaw+delta*smooth(u),d=radius*(phi-s.yaw);
+   return {...s,x:s.x-radius*(Math.cos(phi)-Math.cos(s.yaw)),z:s.z-radius*(Math.sin(phi)-Math.sin(s.yaw)),
+    yaw:phi,travel:s.travel+d,rearTravel:s.rearTravel+d*Math.hypot(1,L/radius),
+    steer:-Math.atan(L/radius)*Math.min(1,4*u,4*(1-u))};
+ });
+}
+function turnAround(T){ // returns to exactly the same front-axle X,Z facing opposite
+ const r=1.0;
+ arc(-Math.PI/3,-r,T/3);arc(-Math.PI/3,r,T/3);arc(-Math.PI/3,-r,T/3);
+}
+const inboundTime=10.0;
+straight(outsideZ-insideZ,inboundTime); // forks lead through the right door
+pause(.60,false);                     // crate delivered inside; now empty
+turnAround(2.4);                      // all three maneuvers occur within the building
+pause(.25,false);
+straight(outsideZ-insideZ,10.0);      // forward exit: yaw is now -PI, never reversing out
+turnAround(1.8);                      // offscreen turnaround for the next delivery
+pause(.35,true);                      // collect the next crate outside the shot
+const PERIOD=clock;
+// Begin with the forklift in its familiar visible inbound position.
+// Since the timeline wraps when offscreen, the rendered loop has no jump.
+let lo=0,hi=inboundTime;for(let i=0;i<40;i++){let m=(lo+hi)/2; if(outsideZ-(outsideZ-insideZ)*cruise(m,inboundTime)>6.356)lo=m;else hi=m;}
+const startOffset=(lo+hi)/2;
+function positionAt(t){
+ let local=(((t+startOffset)%PERIOD)+PERIOD)%PERIOD;
+ const seg=segments.find(q=>local<q.at+q.T)||segments[segments.length-1];
+ return seg.fn(seg.initial,clamp((local-seg.at)/seg.T));
+}
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);const w=Math.round(cvs.clientWidth*dpr),h=Math.round(cvs.clientHeight*dpr);if(cvs.width!==w||cvs.height!==h){cvs.width=w;cvs.height=h;gl.viewport(0,0,w,h);}const a=w/h;halfWidth=Math.max(13.25,8.83*a);halfHeight=halfWidth/a;gl.uniform2f(scaleU,1/halfWidth,1/halfHeight);}
+function render(seconds){
+ resize();const pose=positionAt(seconds);
+ forklift(pose);
+ const f=upload(dynF,dynamicMesh.faces),l=upload(dynL,dynamicMesh.lines);
+ gl.clearColor(...C.bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ draw(stat.f,gl.TRIANGLES,V(),0);draw(f,gl.TRIANGLES,[pose.x,0,pose.z],0);
+ // Sub-pixel depth bias ensures edge strokes adhere to visible faces, never show through walls.
+ draw(stat.l,gl.LINES,V(),-.00010);draw(l,gl.LINES,[pose.x,0,pose.z],-.00010);
+}
+// Public deterministic render function used to export video and to support host scrubbing.
+window.meimenRender=render;window.meimenPositionAt=positionAt;window.meimenDuration=PERIOD;
+let start=performance.now(), manual=new URLSearchParams(location.search).has('manual');
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let visible=true;
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(cvs);
+function tick(t){if(visible&&!document.hidden)render((t-start)/1000);requestAnimationFrame(tick);}
+render(0);document.documentElement.classList.add('has-gl');if(!manual&&!reduced)requestAnimationFrame(tick);
+addEventListener('resize',()=>{if(manual||reduced)render(0)});
 })();
 </script>
 <script>
