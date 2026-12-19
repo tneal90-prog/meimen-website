@@ -1,11 +1,12 @@
 # Meimen website
 
-The public site for Meimen (meimenind.com). A single static page with English and Chinese views.
+The public site for Meimen (meimenind.com). Two static pages for two audiences.
 
-- `public/index.html`: the whole site, including the ROI calculator on the Chinese view.
+- `public/index.html`: the buyer page (English), served at meimenind.com.
+- `public/brands.html`: the brand page (Chinese), served at meimenind.com/brands. Includes the ROI calculator.
+- `public/fonts/`: self-hosted fonts, so the pages load nothing from outside services. `noto-sans-sc-subset.woff2` holds only the Chinese characters used on the pages. If Chinese text changes, rebuild the subset or new characters fall back to the system font.
 - `public/logo.png`: the Meimen wordmark.
-- `wrangler.jsonc`: tells Cloudflare to serve the `public` folder.
+- `src/worker.js`: sends visitors from mainland China, Hong Kong, Macau or Taiwan, or with a Chinese-language browser, from the home page to `/brands`. `/?buyers` always shows the buyer page.
+- `wrangler.jsonc`: tells Cloudflare to run the worker in front of the `public` folder.
 
-There is no build step. A push to `main` publishes the site through Cloudflare.
-
-Each push to `main` redeploys meimenind.com through Cloudflare Workers Builds.
+There is no build step. A push to `main` publishes the site through Cloudflare Workers Builds.
