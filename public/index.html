@@ -141,19 +141,18 @@ body.viewing .home { display: none; }
     <div class="calc-in">
       <div class="field"><label for="roi-sales">目标年销售额（美元）</label><input id="roi-sales" type="number" inputmode="numeric" min="0" step="100000" value="2000000"></div>
       <div class="field"><label for="roi-margin">扣除关税后的毛利率（%）</label><input id="roi-margin" type="number" inputmode="decimal" min="0" max="100" step="1" value="40"></div>
-      <div class="field"><label for="roi-diy">自建美国团队年成本（美元）</label><input id="roi-diy" type="number" inputmode="numeric" min="0" step="10000" value="650000"></div>
+      <div class="field"><label for="roi-diy">自建美国公司年运营成本，不含销售人员（美元）</label><input id="roi-diy" type="number" inputmode="numeric" min="0" step="10000" value="480000"></div>
     </div>
     <p class="figure" id="roi-fig"></p>
     <p id="roi-sub"></p>
     <table>
-      <thead><tr><th scope="col">三年合计</th><th scope="col">自建美国团队</th><th scope="col">通过美门</th></tr></thead>
+      <thead><tr><th scope="col">三年合计</th><th scope="col">自建美国公司</th><th scope="col">通过美门</th></tr></thead>
       <tbody id="roi-rows"></tbody>
     </table>
     <details><summary>测算假设</summary>
-      <p>销售额在18个月内爬坡到目标水平，两种方式采用相同的销售曲线。</p>
-      <p>自建团队：美国公司、负责人、一位销售、仓库租赁和行政，按年固定支出。</p>
-      <p>通过美门：一位全职美国本地销售、仓储与履约、平台服务和销售佣金，全部计入“投入”一栏。</p>
-      <p>库存、海运和关税在两种方式下都由品牌承担，未计入。</p>
+      <p>自建美国公司：一次性开办费约15万美元（公司注册和法律、招聘费、仓库押金和改造、系统）。每年运营成本约48万美元（不含销售）：美国总经理、客服和行政、会计、法务和清关、保险、办公室、软件、差旅。仓储按市场价约占销售额2%。注册公司、开户、招人和找仓库需要时间，第7个月才有第一笔销售，没有本地客户关系，24个月才达到目标销售额。</p>
+      <p>通过美门：一位全职美国本地销售第3个月上岗，18个月达到目标销售额。投入包括销售人员成本、平台服务费、入驻费、销售佣金和仓储履约，全部计入“投入”一栏。</p>
+      <p>两种方式：每200万美元年销售额配一位销售，每位销售每年约17万美元（含薪资、福利、差旅和工具）。库存、海运和关税都由品牌承担，未计入。</p>
     </details>
     <p class="note">以上为示例测算，不构成承诺。实际结果取决于产品、定价和市场，具体条款以合同为准。</p>
   </div>
@@ -222,7 +221,8 @@ body.viewing .home { display: none; }
 </script>
 <script>
 (function () {
-  var REP = 170000, PLAT = 3000, ONB = 15000, COMM = 0.12, LOG = 0.08, RAMP = 18, N = 36;
+  var REP = 170000, QUOTA = 2000000, PLAT = 3000, ONB = 15000, COMM = 0.12, LOG_M = 0.054, LOG_D = 0.02, SETUP = 150000, N = 36;
+  var START_M = 3, RAMP_M = 18, START_D = 7, RAMP_D = 24;
   var $ = function (id) { return document.getElementById(id); };
   if (!$("roi")) return;
   function wan(v) {
@@ -231,24 +231,29 @@ body.viewing .home { display: none; }
     return s + Math.round(a / 1e4).toLocaleString("en-US") + "万美元";
   }
   function val(id) { var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; }
+  function path(sales, margin, fixed, meimen) {
+    var start = meimen ? START_M : START_D, ramp = meimen ? RAMP_M : RAMP_D;
+    var reps = Math.max(1, Math.ceil(sales / QUOTA - 1e-9));
+    var S = 0, cost = meimen ? ONB : SETUP, cum = -cost, be = null;
+    for (var m = 1; m <= N; m++) {
+      var t = m - start + 1, s = t > 0 ? sales / 12 * Math.min(1, t / ramp) : 0;
+      var c = meimen ? (m >= start ? reps * REP / 12 : 0) + PLAT + (COMM + LOG_M) * s
+                     : fixed / 12 + (m >= start - 2 ? reps * REP / 12 : 0) + LOG_D * s;
+      S += s; cost += c; cum += s * margin - c;
+      if (be === null && cum >= 0) be = m;
+    }
+    return { S: S, G: S * margin, cost: cost, net: S * margin - cost, be: be };
+  }
   function calc() {
     var sales = val("roi-sales"), margin = Math.min(100, val("roi-margin")) / 100, diy = val("roi-diy");
-    var S = 0, costM = ONB, costD = 0, cumM = -ONB, cumD = 0, beM = null, beD = null;
-    for (var m = 1; m <= N; m++) {
-      var s = sales / 12 * Math.min(1, m / RAMP), gp = s * margin;
-      var cm = REP / 12 + PLAT + (COMM + LOG) * s, cd = diy / 12;
-      S += s; costM += cm; costD += cd; cumM += gp - cm; cumD += gp - cd;
-      if (beM === null && cumM >= 0) beM = m;
-      if (beD === null && cumD >= 0) beD = m;
-    }
-    var G = S * margin, netM = G - costM, netD = G - costD, diff = netM - netD;
+    var M = path(sales, margin, diy, true), D = path(sales, margin, diy, false), diff = M.net - D.net;
     function mo(b) { return b ? "第" + b + "个月" : "三年内未回本"; }
     function row(k, a, b, pick) { return "<tr><td>" + k + '</td><td' + (pick === 1 ? ' class="best"' : "") + ">" + a + "</td><td" + (pick === 2 ? ' class="best"' : "") + ">" + b + "</td></tr>"; }
     var w = diff >= 0 ? 2 : 1;
-    $("roi-rows").innerHTML = row("销售额", wan(S), wan(S)) + row("毛利", wan(G), wan(G)) + row("投入", wan(costD), wan(costM), w) + row("净收益", wan(netD), wan(netM), w) + row("回本时间", mo(beD), mo(beM), w);
+    $("roi-rows").innerHTML = row("销售额", wan(D.S), wan(M.S)) + row("毛利", wan(D.G), wan(M.G)) + row("投入", wan(D.cost), wan(M.cost), w) + row("净收益", wan(D.net), wan(M.net), w) + row("回本时间", mo(D.be), mo(M.be), w);
     if (!sales) { $("roi-fig").textContent = "请填写目标销售额"; $("roi-sub").textContent = ""; return; }
-    if (diff >= 0) { $("roi-fig").textContent = "多赚 " + wan(diff); $("roi-sub").textContent = "通过美门，三年净收益比自建团队高出的金额。"; }
-    else { $("roi-fig").textContent = "自建更省 " + wan(-diff); $("roi-sub").textContent = "按这个规模，自建团队的成本更低。多数品牌是在美国站稳之后才走到这一步。"; }
+    if (diff >= 0) { $("roi-fig").textContent = "多赚 " + wan(diff); $("roi-sub").textContent = "通过美门，三年净收益比自建美国公司高出的金额。"; }
+    else { $("roi-fig").textContent = "自建更省 " + wan(-diff); $("roi-sub").textContent = "按这个规模，自建美国公司更划算。多数品牌是在美国站稳之后才走到这一步。"; }
   }
   ["roi-sales", "roi-margin", "roi-diy"].forEach(function (id) { $(id).addEventListener("input", calc); });
   calc();
