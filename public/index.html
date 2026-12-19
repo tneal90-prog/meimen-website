@@ -141,7 +141,7 @@ body.viewing .home { display: none; }
     <div class="calc-in">
       <div class="field"><label for="roi-sales">目标年销售额（美元）</label><input id="roi-sales" type="number" inputmode="numeric" min="0" step="100000" value="2000000"></div>
       <div class="field"><label for="roi-margin">扣除关税后的毛利率（%）</label><input id="roi-margin" type="number" inputmode="decimal" min="0" max="100" step="1" value="40"></div>
-      <div class="field"><label for="roi-diy">自建美国公司年运营成本，不含销售人员（美元）</label><input id="roi-diy" type="number" inputmode="numeric" min="0" step="10000" value="480000"></div>
+      <div class="field"><label for="roi-diy">自建美国公司年运营成本，不含销售人员（美元）</label><input id="roi-diy" type="number" inputmode="numeric" min="0" step="10000" value="420000"></div>
     </div>
     <p class="figure" id="roi-fig"></p>
     <p id="roi-sub"></p>
@@ -150,7 +150,7 @@ body.viewing .home { display: none; }
       <tbody id="roi-rows"></tbody>
     </table>
     <details><summary>测算假设</summary>
-      <p>自建美国公司：一次性开办费约15万美元（公司注册和法律、招聘费、仓库押金和改造、系统）。每年运营成本约48万美元（不含销售）：美国总经理、客服和行政、会计、法务和清关、保险、办公室、软件、差旅。仓储按市场价约占销售额2%。注册公司、开户、招人和找仓库需要时间，第7个月才有第一笔销售，没有本地客户关系，24个月才达到目标销售额。</p>
+      <p>自建美国公司：一次性开办费约10万美元（公司注册和法律文件、总经理和销售的招聘费、系统）。每年运营成本约42万美元（不含销售）：美国总经理约21万美元（含福利）、客服和行政约8万美元、会计和报税约4万美元、法务合规约1.5万美元、雇主保险约1万美元、办公室约2.4万美元、软件约1.2万美元、差旅约2.5万美元。仓储按市场价约占销售额2%。注册公司、开户、招人和找仓库需要时间，第7个月才有第一笔销售，没有本地客户关系，24个月才达到目标销售额。</p>
       <p>通过美门：一位全职美国本地销售第3个月上岗，18个月达到目标销售额。投入包括销售人员成本、平台服务费、入驻费、销售佣金和仓储履约，全部计入“投入”一栏。</p>
       <p>两种方式：每200万美元年销售额配一位销售，每位销售每年约17万美元（含薪资、福利、差旅和工具）。库存、海运和关税都由品牌承担，未计入。</p>
     </details>
@@ -221,7 +221,7 @@ body.viewing .home { display: none; }
 </script>
 <script>
 (function () {
-  var REP = 170000, QUOTA = 2000000, PLAT = 3000, ONB = 15000, COMM = 0.12, LOG_M = 0.054, LOG_D = 0.02, SETUP = 150000, N = 36;
+  var REP = 170000, QUOTA = 2000000, PLAT = 3000, ONB = 15000, COMM = 0.12, LOG_M = 0.054, LOG_D = 0.02, SETUP = 100000, N = 36;
   var START_M = 3, RAMP_M = 18, START_D = 7, RAMP_D = 24;
   var $ = function (id) { return document.getElementById(id); };
   if (!$("roi")) return;
