@@ -7,3 +7,5 @@ The public site for Meimen (meimenind.com). A single static page with English an
 - `wrangler.jsonc`: tells Cloudflare to serve the `public` folder.
 
 There is no build step. A push to `main` publishes the site through Cloudflare.
+
+Each push to `main` redeploys meimenind.com through Cloudflare Workers Builds.
